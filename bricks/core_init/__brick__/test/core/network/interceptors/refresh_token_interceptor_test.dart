@@ -51,4 +51,63 @@ void main() {
       expect(shouldAttemptRefresh(_errorFor('/users/me')), isTrue);
     });
   });
+
+  group('classifyRefreshError', () {
+    test('a refused refresh (401/403) ends the session', () {
+      expect(
+        classifyRefreshError(_errorFor('/auth/refresh')),
+        RefreshFailure.rejected,
+      );
+      expect(
+        classifyRefreshError(_errorFor('/auth/refresh', statusCode: 403)),
+        RefreshFailure.rejected,
+      );
+    });
+
+    test('offline, timeout and 5xx keep the session (regression guard: a '
+        'flaky connection must not log the user out)', () {
+      expect(
+        classifyRefreshError(_errorFor('/auth/refresh', statusCode: null)),
+        RefreshFailure.transient,
+      );
+      expect(
+        classifyRefreshError(_errorFor('/auth/refresh', statusCode: 502)),
+        RefreshFailure.transient,
+      );
+      expect(classifyRefreshError(Exception('boom')), RefreshFailure.transient);
+    });
+  });
+
+  test('shouldStoreRefreshedToken refuses a token for a session that ended '
+      'or changed while the refresh was in flight', () {
+    expect(shouldStoreRefreshedToken(sentWith: 'a', current: 'a'), isTrue);
+    expect(shouldStoreRefreshedToken(sentWith: 'a', current: null), isFalse);
+    expect(shouldStoreRefreshedToken(sentWith: 'a', current: 'b'), isFalse);
+    expect(shouldStoreRefreshedToken(sentWith: null, current: null), isFalse);
+  });
+
+  test('retryOptionsFor clones a multipart body and marks the retry', () {
+    final form = FormData.fromMap({
+      'name': 'n',
+      'photo': MultipartFile.fromBytes([1, 2, 3], filename: 'photo.jpg'),
+    });
+    final original = RequestOptions(path: '/users/me/photo', data: form);
+
+    final retry = retryOptionsFor(original, 'new-token');
+
+    expect(retry.data, isA<FormData>());
+    expect(identical(retry.data, form), isFalse);
+    expect((retry.data as FormData).files.single.key, 'photo');
+    expect(retry.headers['Authorization'], 'Bearer new-token');
+    expect(original.headers.containsKey('Authorization'), isFalse);
+    expect(
+      shouldAttemptRefresh(
+        DioException(
+          requestOptions: retry,
+          response: Response(requestOptions: retry, statusCode: 401),
+        ),
+      ),
+      isFalse,
+    );
+  });
 }
