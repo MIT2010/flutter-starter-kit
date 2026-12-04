@@ -40,7 +40,11 @@ class AppNavigatorObserver extends NavigatorObserver {
     _log('remove', from: route, to: previousRoute);
   }
 
-  void _log(String action, {required Route<dynamic>? from, Route<dynamic>? to}) {
+  void _log(
+    String action, {
+    required Route<dynamic>? from,
+    Route<dynamic>? to,
+  }) {
     if (!AppConfig.enableAppFlowLogging) return;
     _logger.d('Navigation $action: ${_name(from)} -> ${_name(to)}');
   }

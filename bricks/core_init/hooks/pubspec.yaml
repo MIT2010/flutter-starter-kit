@@ -1,0 +1,11 @@
+name: core_init_hooks
+description: >-
+  Hooks for the `core_init` brick: post_gen builds the project's graphify
+  code graph and prints the first-run checklist.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+dependencies:
+  mason: ^0.1.2

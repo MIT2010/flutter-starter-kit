@@ -10,6 +10,17 @@ import 'package:flutter/material.dart';
 /// below. Don't hand-assign a partial `ColorScheme` — that leaves half the
 /// Material 3 roles on Flutter's defaults, and the mismatch only shows up
 /// on the screens that happen to use those roles.
-ColorScheme appColorScheme({required Brightness brightness}) {
-  return ColorScheme.fromSeed(seedColor: Colors.indigo, brightness: brightness);
+///
+/// [seedColor] overrides the placeholder seed at runtime. Two downstream
+/// apps needed this independently: one reads the partner's brand colour
+/// from the registered device's data, the other from a remote-config
+/// endpoint. Either way the whole scheme is still derived from one seed.
+ColorScheme appColorScheme({required Brightness brightness, Color? seedColor}) {
+  return ColorScheme.fromSeed(
+    seedColor: seedColor ?? placeholderSeedColor,
+    brightness: brightness,
+  );
 }
+
+/// The kit's placeholder seed. Replace it with the project's brand colour.
+const placeholderSeedColor = Colors.indigo;

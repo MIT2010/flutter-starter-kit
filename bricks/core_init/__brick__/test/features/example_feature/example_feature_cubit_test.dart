@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -56,4 +58,19 @@ void main() {
       const ExampleFeatureState.error(ServerFailure()),
     ],
   );
+
+  // The user can leave the screen (closing the cubit) while the request is
+  // in flight. `emit` after `close` throws, so `fetch` must check
+  // `isClosed` after the await. Copy this case into every new cubit test.
+  test('does not throw when closed while the request is in flight', () async {
+    final pending = Completer<Result<Failure, ExampleItem>>();
+    when(() => repository.getExampleItem()).thenAnswer((_) => pending.future);
+    final cubit = ExampleFeatureCubit(repository);
+
+    final fetching = cubit.fetch();
+    await cubit.close();
+    pending.complete(const Result.success(item));
+
+    await expectLater(fetching, completes);
+  });
 }
