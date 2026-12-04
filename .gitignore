@@ -5,5 +5,15 @@
 bricks/feature/hooks/.dart_tool/
 bricks/feature/hooks/build/
 
-# Internal mission / agent brief — not part of the distributed kit
-CLAUDE.md
+# Internal maintainer brief and the original build spec — not part of the
+# distributed kit. Anchored to the repo root: the generated project's own
+# bricks/core_init/__brick__/CLAUDE.md must stay tracked.
+/CLAUDE.md
+/docs/ORIGINAL-SPEC.md
+
+# Code graph, rebuilt locally with `graphify update .`
+graphify-out/
+
+# Compiled output of the core_init brick's post_gen hook
+bricks/core_init/hooks/.dart_tool/
+bricks/core_init/hooks/build/

@@ -1,0 +1,29 @@
+# graphify: what NOT to put in this project's code graph.
+# graphify already skips .gitignore entries, build/, graphify-out/ and .git/.
+# Keep the graph to hand-written source so `graphify update .` stays fast.
+
+# Generated Dart (rebuilt by build_runner, never edited by hand)
+*.g.dart
+*.freezed.dart
+*.config.dart
+*.gr.dart
+*.mocks.dart
+
+# Native platform runners (Flutter-generated scaffolding)
+android/
+ios/
+macos/
+linux/
+windows/
+web/icons/
+
+# Tooling, caches, binary assets
+.dart_tool/
+.fvm/
+coverage/
+assets/
+**/goldens/
+**/failures/
+
+# AI tooling (skills carry large data files that are not app code)
+.claude/
