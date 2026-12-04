@@ -74,3 +74,12 @@ font, a component — not at a bare scale.
   private helper with no `BuildContext` takes an `AppSpacing` parameter.
 - Changing the scale (different steps, more steps) is a one-file edit
   with `lerp`/`copyWith`/tests alongside it.
+
+## Addendum: runtime seed colour
+
+`buildAppTheme` and `appColorScheme` take an optional `seedColor`. Two
+downstream apps needed a brand colour that arrives at runtime (a partner's
+colour from device data, a remote-config value) and built the same
+parameter on their own. It's still one seed for the whole scheme and adds
+no palette, so it stays within this ADR. `test/app/app_theme_test.dart`
+covers it.
