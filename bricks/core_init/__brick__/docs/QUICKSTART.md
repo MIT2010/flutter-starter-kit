@@ -109,8 +109,10 @@ mason get
 mason make feature --feature_name my_feature
 ```
 
-This generates all three layers, registers DI, and adds a route skeleton in
-one pass. The package name for the generated test imports is read from
+This generates all three layers, registers DI, writes the feature's
+`presentation/my_feature_routes.dart`, and adds it to `lib/app/router.dart`
+in one pass (ADR-0018). Then run code generation (step 2) and
+`dart run tool/verify.dart`. The package name for the generated test imports is read from
 this project's `pubspec.yaml`, so you don't pass it (ADR-0015). Run the
 command from the project root — the hook reads `./pubspec.yaml` and
 `./lib/app/router.dart` from there. See `docs/decisions/` for the
@@ -128,11 +130,34 @@ setx MASON_CACHE C:\mc
 
 then re-run `mason get` from a new terminal. (macOS/Linux don't hit this.)
 
-## Tests
+## Tests and verification
 
 ```bash
-flutter test
+dart run tool/verify.dart
 ```
+
+This runs the same gates as CI (format check, analyze, every test) with
+the Flutter version from `.fvmrc`, and ends with a PASS/FAIL line per step.
+`--fix` formats instead of checking; `--codegen` runs build_runner first.
+Plain `flutter test` works too.
+
+`test/architecture/` checks the project's structure: every feature has
+all three layers, layers only import what they're allowed to, nothing
+registers DI by hand, and no hand-written Dart file goes over 500 lines of
+code. When one of these fails, change the code rather than the test.
+
+**Windows, "Building native assets failed":** `hive_ce_flutter` compiles
+a small native library during `flutter test`/`flutter run`, and the build
+breaks when the project path or the pub cache path contains a space (a
+user name like `Jane Doe` is enough). Keep the project in a path without
+spaces and point the pub cache at one:
+
+```bat
+setx PUB_CACHE C:\pub-cache
+```
+
+then open a new terminal and run `flutter pub get` again. Global Dart tools
+such as `mason_cli` have to be activated again under the new cache.
 
 Golden tests load real fonts before rendering (see
 `test/flutter_test_config.dart`) — without that, typography regressions
@@ -154,6 +179,16 @@ dart run flutter_native_splash:create
 ```
 
 Delete either config file if you're not ready to ship that yet.
+
+## Working with an AI agent
+
+Start the agent in the project root. It reads `CLAUDE.md`, which points
+to `docs/ai/` (code map, recipes, invariants, workflow). Under `.claude/`
+you'll find commands such as `/fitur-baru`, `/verifikasi`, `/review`,
+`/lanjutkan` and `/simpan-konteks`, agents for scaffolding, tests, review
+and UI work, and hooks that format edited files and keep the code graph
+current. The graph is built with the `graphify` CLI
+(`graphify update .`) and isn't committed. ADR-0017 explains the setup.
 
 ## Further reading
 
